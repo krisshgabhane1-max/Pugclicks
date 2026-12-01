@@ -30,7 +30,7 @@ export function ArticleMedia({
         />
       );
     }
-    // Cards: the photo fills its frame neatly (edges may be trimmed on odd shapes).
+    // Cards preserve the entire uploaded photo, including unusual aspect ratios.
     return (
       <div className={`relative ${className} overflow-hidden bg-muted`}>
         <img
@@ -38,7 +38,7 @@ export function ArticleMedia({
           alt={alt}
           loading="lazy"
           onError={() => setFailed(true)}
-          className="h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full object-contain"
         />
       </div>
     );
@@ -61,7 +61,7 @@ export function ArticleCard({ article, featured = false }: { article: Article; f
         <ArticleMedia
           alt={article.image_alt || article.title}
           src={article.cover_image}
-          className={featured ? "h-48" : "h-40"}
+          className="aspect-video w-full"
         />
         <div className="p-5">
           <span className="kicker">{articleCategories(article).map(categoryName).join(" · ")}</span>

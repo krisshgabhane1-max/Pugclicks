@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useEffect, useState } from "react";
 import { Check, Copy, Linkedin, MessageCircle, Pause, Play, Square, Twitter } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -101,6 +102,7 @@ function shareLinks(url: string, text: string) {
     whatsapp: `https://wa.me/?text=${t}%20${u}`,
     x: `https://twitter.com/intent/tweet?text=${t}&url=${u}`,
     linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`,
+    reddit: `https://www.reddit.com/submit?url=${u}&title=${t}`,
   };
 }
 
@@ -112,19 +114,27 @@ export function ShareRow({ url, text }: { url: string; text: string }) {
     <div className="flex flex-wrap gap-2">
       <a className={cls} href={l.whatsapp} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-3.5 w-3.5" />WhatsApp</a>
       <a className={cls} href={l.x} target="_blank" rel="noopener noreferrer"><Twitter className="h-3.5 w-3.5" />X</a>
+      <a className={cls} href={l.reddit} target="_blank" rel="noopener noreferrer">Reddit</a>
+      <Button variant="outline" size="sm" onClick={async () => {
+        try { await navigator.clipboard.writeText(`${text} ${url}`); window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer"); }
+        catch { toast.error("Could not copy. Please copy the article link manually."); }
+      }}>Instagram</Button>
       <a className={cls} href={l.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin className="h-3.5 w-3.5" />LinkedIn</a>
-      <button
+      <Button
         type="button"
+        variant="outline"
         className={cls}
         onClick={async () => {
-          await navigator.clipboard.writeText(`${text} ${url}`);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 1500);
+          try {
+            await navigator.clipboard.writeText(`${text} ${url}`);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          } catch { toast.error("Could not copy the link."); }
         }}
       >
         {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
         {copied ? "Copied" : "Copy"}
-      </button>
+      </Button>
     </div>
   );
 }

@@ -167,6 +167,24 @@ export type Database = {
           },
         ]
       }
+      editorial_cache: {
+        Row: {
+          key: string
+          refreshed_at: string
+          value: Json
+        }
+        Insert: {
+          key: string
+          refreshed_at?: string
+          value?: Json
+        }
+        Update: {
+          key?: string
+          refreshed_at?: string
+          value?: Json
+        }
+        Relationships: []
+      }
       follows: {
         Row: {
           created_at: string

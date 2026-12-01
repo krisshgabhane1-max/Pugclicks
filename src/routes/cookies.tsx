@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Breadcrumbs, SiteLayout } from "@/components/site-layout";
+import { openCookieSettings } from "@/components/cookie-consent";
 import { Button } from "@/components/ui/button";
 import { CONTACT_EMAIL } from "@/lib/site";
 
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/cookies")({
 const COOKIE_TABLE: { who: string; what: string; why: string }[] = [
   {
     who: "Pugclicks (essential)",
-    what: "Sign-in session cookie for your account; a short-lived browser storage flag that remembers your cookie choice and prevents duplicate visit counts in one session.",
+    what: "Sign-in session cookie for your account; browser storage that remembers your cookie choice and prevents duplicate visit counts in one session.",
     why: "Keeping the site working: staying signed in, counting visits accurately, remembering your preferences.",
   },
   {
@@ -40,14 +41,6 @@ const COOKIE_TABLE: { who: string; what: string; why: string }[] = [
 ];
 
 function CookiesPage() {
-  function updateChoice() {
-    try {
-      localStorage.removeItem("pugclicks-cookie-consent");
-    } catch {
-      // storage unavailable — the banner already reflects current choice
-    }
-    window.location.reload();
-  }
 
   return (
     <SiteLayout>
@@ -82,17 +75,18 @@ function CookiesPage() {
             </table>
           </div>
 
+          <p>Our hosting provider sets one strictly necessary cookie. It makes sure every page you load comes from the same version of the site. It holds no information about you and expires within 7 days.</p>
           <h2 className="text-2xl text-foreground">Your choice</h2>
           <p>
-            When you first visit, a small banner asks whether you accept advertising cookies or want essential
-            cookies only. We store your answer in your browser — not on our servers — and don't nag you again.
+            When you first visit, a small banner asks whether you accept optional analytics and advertising or want necessary
+            cookies only. We store your answer in your browser — not on our servers — for 6 months after rejection and 12 months after acceptance.
           </p>
           <p>
-            You can change your mind at any time by clicking the button below, which shows the banner again. You
+            You can change your mind at any time by clicking the button below, which opens your settings without reloading the page. You
             can also block or delete cookies in your browser settings; the site keeps working without them, though
             signing in and personalised ads will be affected.
           </p>
-          <Button variant="secondary" onClick={updateChoice}>
+          <Button variant="secondary" onClick={openCookieSettings}>
             Update my cookie choice
           </Button>
 

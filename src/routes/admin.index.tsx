@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { SocialCaptions } from "@/components/social-captions";
+import { generateSocialCaptions, getSocialCaptions, type SocialCaptions as Captions } from "@/lib/captions.functions";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Trash2 } from "lucide-react";
@@ -47,6 +50,18 @@ function AdminPosts() {
   const { user, isAdmin } = useAuth();
   const queryClient = useQueryClient();
   const [form, setForm] = useState({ ...EMPTY });
+  const generateCaptions = useServerFn(generateSocialCaptions);
+  const readCaptions = useServerFn(getSocialCaptions);
+  const [captionArticle, setCaptionArticle] = useState<{ id: string; slug: string } | null>(null);
+  const [captions, setCaptions] = useState<Captions | null>(null);
+  const [captionBusy, setCaptionBusy] = useState(false);
+  const [captionError, setCaptionError] = useState("");
+  async function makeCaptions(article: { id: string; slug: string }) {
+    setCaptionArticle(article); setCaptions(null); setCaptionBusy(true); setCaptionError("");
+    try { setCaptions(await generateCaptions({ data: { articleId: article.id } })); }
+    catch (error) { const message = error instanceof Error ? error.message : "Could not generate captions."; setCaptionError(message); toast.error(message); }
+    finally { setCaptionBusy(false); }
+  }
   const [showPreview, setShowPreview] = useState(true);
 
   const { data: articles = [], isLoading } = useQuery({
@@ -82,18 +97,16 @@ function AdminPosts() {
         cover_image: form.cover_image,
         image_alt: form.image_alt,
         status,
-        published_at: status === "published" ? new Date().toISOString() : null,
+        published_at: status === "published" ? articles.find(a => a.id === form.id)?.published_at || new Date().toISOString() : null,
         author_id: user?.id ?? null,
       };
-      if (form.id) {
-        const { error } = await supabase.from("articles").update(payload).eq("id", form.id);
-        if (error) throw new Error(error.message);
-      } else {
-        const { error } = await supabase.from("articles").insert(payload);
-        if (error) throw new Error(error.message);
-      }
+      const query = form.id ? supabase.from("articles").update(payload).eq("id", form.id) : supabase.from("articles").insert(payload);
+      const { data, error } = await query.select("id, slug").single();
+      if (error) throw new Error(error.message);
+      return data;
     },
-    onSuccess: (_d, status) => {
+    onSuccess: (article, status) => {
+      if (status === "published") void makeCaptions(article);
       toast.success(status === "published" ? "Article published" : "Draft saved");
       setForm({ ...EMPTY });
       invalidate();
@@ -106,10 +119,12 @@ function AdminPosts() {
       const { error } = await supabase
         .from("articles")
         .update({ status, published_at: status === "published" ? new Date().toISOString() : null })
-        .eq("id", id);
+        .eq("id", id).select("id, slug, status").single();
       if (error) throw new Error(error.message);
+      return { id, slug: articles.find(a => a.id === id)?.slug ?? "", status };
     },
-    onSuccess: () => {
+    onSuccess: (article) => {
+      if (article.status === "published") void makeCaptions(article);
       toast.success("Status updated");
       invalidate();
     },
@@ -343,6 +358,9 @@ function AdminPosts() {
         )}
       </section>
 
+      {captionBusy && <p role="status" className="mt-5 text-sm text-muted-foreground">Article saved. Preparing Instagram, X and Reddit captions…</p>}
+      {captionError && captionArticle && <div className="mt-5"><p role="alert" className="text-sm text-destructive">{captionError}</p><Button className="mt-2" variant="outline" onClick={() => makeCaptions(captionArticle)}>Retry captions</Button></div>}
+      {captions && captionArticle && <SocialCaptions captions={captions} slug={captionArticle.slug} />}
       <section className="mt-10">
         <h2 className="text-2xl">All articles</h2>
         {isLoading ? (
@@ -417,6 +435,12 @@ function AdminPosts() {
                         >
                           {a.status === "published" ? "Unpublish" : "Publish"}
                         </Button>
+                        <Button size="sm" variant="outline" disabled={captionBusy} onClick={async () => {
+                          setCaptionArticle({ id: a.id, slug: a.slug }); setCaptionBusy(true);
+                          try { const saved = await readCaptions({ data: { articleId: a.id } }); if (saved) setCaptions(saved); else await makeCaptions({ id: a.id, slug: a.slug }); }
+                          catch (error) { toast.error(error instanceof Error ? error.message : "Could not load captions."); }
+                          finally { setCaptionBusy(false); }
+                        }}>Captions</Button>
                         <Button
                           size="sm"
                           variant="destructive"

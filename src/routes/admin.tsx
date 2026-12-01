@@ -26,6 +26,7 @@ const TABS = [
   { to: "/admin/subscribers", label: "Subscribers", exact: false },
   { to: "/admin/security", label: "Security advisor", exact: false },
   { to: "/admin/traffic", label: "Traffic", exact: false },
+  { to: "/admin/planner", label: "Content planner", exact: false },
   { to: "/admin/users", label: "Users", exact: false },
   { to: "/admin/comments", label: "Comments", exact: false },
 ] as const;

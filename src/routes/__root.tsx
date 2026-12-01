@@ -12,6 +12,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import consentDefaults from "@/lib/consent-defaults.js?raw";
+import { CookieConsent, ConsentedAdNetworks } from "@/components/cookie-consent";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { THEME_INIT_SCRIPT } from "@/hooks/use-theme";
@@ -119,17 +121,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
     scripts: [
+      { children: consentDefaults },
       { children: THEME_INIT_SCRIPT },
       {
-        async: true,
-        src: "https://idealistic-revenue.com/br3jVC0aP.3qpwvDb_mcVTJiZzDw0P3tN/Dlg/zUOlDAkG3/LsTOc/0POEDnM/5/M/DXEc",
-      },
-      {
-        async: true,
-        src: "https://idealistic-revenue.com/bl3.VT0wPd3YprvYb/mYVBJEZWD/0q3/NcDLgR2dNyDZAD5NL/T_cj0hO/DzY_0lM/TSMh",
-      },
-      {
-        async: true,
+        defer: true,
         src: "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8663839591787832",
         crossOrigin: "anonymous",
       },
@@ -185,6 +180,8 @@ function RootComponent() {
       <style dangerouslySetInnerHTML={{ __html: themeCss(theme) }} />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <CookieConsent />
+      <ConsentedAdNetworks />
       <Toaster />
     </QueryClientProvider>
   );

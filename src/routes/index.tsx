@@ -168,11 +168,11 @@ function SecondaryStory({ article }: { article: Article }) {
         <ArticleMedia
           alt={article.image_alt || article.title}
           src={article.cover_image}
-          className="h-36"
+          className="aspect-video w-full"
         />
         <div className="p-4">
           <span className="kicker">{articleCategories(article).map(categoryName).join(" · ")}</span>
-          <h3 className="mt-1.5 line-clamp-2 text-lg leading-snug group-hover:text-primary">
+          <h3 className="mt-1.5 text-lg leading-snug group-hover:text-primary">
             {article.title}
           </h3>
           <p className="mt-2 text-xs text-muted-foreground">{timeAgo(article.published_at)}</p>
@@ -189,14 +189,14 @@ function LatestRow({ article }: { article: Article }) {
         <ArticleMedia
           alt={article.image_alt || article.title}
           src={article.cover_image}
-          className="h-16 w-24 shrink-0 rounded-xl sm:h-24 sm:w-36"
+          className="h-24 w-32 shrink-0 rounded-lg sm:h-24 sm:w-36"
         />
         <div className="min-w-0 flex-1 py-0.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="kicker">{articleCategories(article).map(categoryName).join(" · ")}</span>
             <FreshnessBadge article={article} />
           </div>
-          <h3 className="mt-0.5 line-clamp-2 text-[15px] leading-snug group-hover:text-primary sm:text-base">
+          <h3 className="mt-0.5 text-[15px] leading-snug group-hover:text-primary sm:text-base">
             {article.title}
           </h3>
           <p className="mt-1 hidden line-clamp-1 text-sm text-muted-foreground sm:block">
@@ -254,7 +254,7 @@ function Home() {
             Latest News
           </h2>
           <div className="mt-5 grid gap-4">
-            {rest.slice(0, 12).map((a) => (
+            {rest.map((a) => (
               <LatestRow key={a.id} article={a} />
             ))}
           </div>
@@ -319,7 +319,7 @@ function Home() {
                   <ArticleMedia
                     alt={big.image_alt || big.title}
                     src={big.cover_image}
-                    className="h-52"
+                    className="aspect-video w-full"
                   />
                   <div className="p-5">
                     <span className="kicker">{articleCategories(big).map(categoryName).join(" · ")}</span>

@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { Menu, Moon, Search, Sun } from "lucide-react";
 import { useTheme } from "@/hooks/use-theme";
+import { openCookieSettings } from "@/components/cookie-consent";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { trackVisit } from "@/lib/analytics.functions";
 import {
@@ -244,9 +245,10 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
-              <Link to="/privacy" className="hover:text-foreground">
-                Cookie settings
-              </Link>
+              <Link to="/cookies" className="hover:text-foreground">Cookie policy</Link>
+            </li>
+            <li>
+              <Button variant="link" className="h-auto p-0 text-sm text-muted-foreground" onClick={openCookieSettings}>Cookie settings</Button>
             </li>
           </ul>
         </div>
