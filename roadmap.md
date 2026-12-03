@@ -52,3 +52,9 @@
 - [ ] Webhook/event system for auto-publishing
 - [ ] System health/status page
 - [ ] SaaS (paid plans / members area) — awaiting user decision on scope
+
+## New production-readiness requests (Dec 3, 2026)
+- [ ] Author profile pages with Person structured data and article author links.
+- [ ] AdSense and third-party cookie disclosures, consent banner, and privacy-policy route compatibility.
+- [ ] Friendly app error boundary and searchable 404 page.
+- [ ] Review all data access rules; validate contact submissions and add contact/newsletter honeypots.
