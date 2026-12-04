@@ -1,0 +1,4 @@
+Contact: mailto:pugclicks@gmail.com
+Expires: 2027-12-03T00:00:00Z
+Preferred-Languages: en
+Canonical: https://pugclicks.lovable.app/.well-known/security.txt

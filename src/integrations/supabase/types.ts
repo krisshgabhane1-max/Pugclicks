@@ -21,6 +21,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           article_id: string
           created_at?: string
@@ -49,6 +50,7 @@ export type Database = {
           id: string
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           article_id: string
           id?: string
@@ -73,6 +75,7 @@ export type Database = {
         Row: {
           author: string
           author_id: string | null
+          author_slug: string
           body: string
           categories: string[]
           category: string
@@ -85,14 +88,16 @@ export type Database = {
           published_at: string | null
           seo_title: string
           slug: string
-          social_captions: Json
+          social_captions: NonNullable<Json>
           status: string
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author?: string
           author_id?: string | null
+          author_slug?: string
           body?: string
           categories?: string[]
           category: string
@@ -105,7 +110,7 @@ export type Database = {
           published_at?: string | null
           seo_title?: string
           slug: string
-          social_captions?: Json
+          social_captions?: NonNullable<Json>
           status?: string
           title: string
           updated_at?: string
@@ -113,6 +118,7 @@ export type Database = {
         Update: {
           author?: string
           author_id?: string | null
+          author_slug?: string
           body?: string
           categories?: string[]
           category?: string
@@ -125,9 +131,54 @@ export type Database = {
           published_at?: string | null
           seo_title?: string
           slug?: string
-          social_captions?: Json
+          social_captions?: NonNullable<Json>
           status?: string
           title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "articles_author_slug_fkey"
+            columns: ["author_slug"]
+            isOneToOne: false
+            referencedRelation: "authors"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
+      authors: {
+        Row: {
+          bio: string
+          created_at: string
+          display_name: string
+          entity_type: string
+          photo_url: string | null
+          role: string
+          slug: string
+          social_links: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bio?: string
+          created_at?: string
+          display_name: string
+          entity_type?: string
+          photo_url?: string | null
+          role: string
+          slug: string
+          social_links?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          bio?: string
+          created_at?: string
+          display_name?: string
+          entity_type?: string
+          photo_url?: string | null
+          role?: string
+          slug?: string
+          social_links?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: []
@@ -141,6 +192,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           article_id: string
           body: string
@@ -167,21 +219,53 @@ export type Database = {
           },
         ]
       }
+      contact_messages: {
+        Row: {
+          email: string
+          id: string
+          message: string
+          name: string
+          subject: string
+          submitted_at: string
+          website: string
+        }
+        ComputedFields: never
+        Insert: {
+          email: string
+          id?: string
+          message: string
+          name: string
+          subject: string
+          submitted_at?: string
+          website?: string
+        }
+        Update: {
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          subject?: string
+          submitted_at?: string
+          website?: string
+        }
+        Relationships: []
+      }
       editorial_cache: {
         Row: {
           key: string
           refreshed_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           refreshed_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           key?: string
           refreshed_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -192,6 +276,7 @@ export type Database = {
           following_id: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           follower_id: string
@@ -212,18 +297,22 @@ export type Database = {
           email: string
           id: string
           source: string | null
+          website: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
           id?: string
           source?: string | null
+          website?: string
         }
         Update: {
           created_at?: string
           email?: string
           id?: string
           source?: string | null
+          website?: string
         }
         Relationships: []
       }
@@ -239,6 +328,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           article_id?: string | null
@@ -288,6 +378,7 @@ export type Database = {
           updated_at: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string
@@ -316,6 +407,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           analysis: string
           created_at?: string
@@ -336,17 +428,18 @@ export type Database = {
         Row: {
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -357,6 +450,7 @@ export type Database = {
           path: string
           referrer: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -378,6 +472,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string

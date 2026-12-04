@@ -1,0 +1,32 @@
+# Pugclicks
+
+> Practical AI, technology, gaming, entertainment and motorsport articles for everyday readers.
+
+Pugclicks publishes explainers, guides and news. Published article pages are the source of truth; recommendations and time-sensitive news may change.
+
+## Main pages
+
+- [Home](/): Latest published stories and topic sections.
+- [About](/about): Editorial standards and information about the publication.
+- [Contact](/contact): Send a pitch, correction or press enquiry.
+- [FAQs](/faq): Answers about coverage and reader support.
+- [Privacy policy](/privacy-policy): Data, analytics and advertising disclosures.
+- [Cookie policy](/cookies): Cookie and consent choices.
+- [Free tools](/tools): Browser-based tools and utilities.
+- [RSS feed](/rss.xml): Recently published articles.
+- [Sitemap](/sitemap.xml): Public pages and published articles.
+
+## Topic hubs
+
+- [AI](/category/ai): AI tools, automation and tutorials.
+- [Technology](/category/tech): Android, apps and useful technology.
+- [Gaming](/category/games): Gaming guides and news.
+- [Movies](/category/movies): Movie coverage and streaming guides.
+- [Series](/category/series): Television and web series.
+- [Formula 1](/category/f1): F1 news and guides.
+- [Sports](/category/sports): Sports news and apps.
+- [Comics](/category/comics): Comic stories and adaptations.
+
+## Published articles
+
+- [Full published-article index](/llms-full.txt): Current public article titles, categories and summaries.
