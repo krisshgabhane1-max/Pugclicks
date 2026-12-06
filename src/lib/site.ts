@@ -39,6 +39,21 @@ export function categoryName(slug: string) {
   return CATEGORIES.find((c) => c.slug === slug)?.name ?? slug;
 }
 
+/** Remove leaked markup from editorial text before it is shown in previews or cards. */
+export function plainText(value: string | null | undefined) {
+  let text = value ?? "";
+  for (let pass = 0; pass < 2; pass += 1) {
+    text = text
+      .replace(/&nbsp;|&#160;/gi, " ")
+      .replace(/&amp;/gi, "&")
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">")
+      .replace(/&quot;/gi, '"')
+      .replace(/&#39;|&apos;/gi, "'");
+  }
+  return text.replace(/<!--[\s\S]*?-->/g, " ").replace(/<\/?[a-z][^>]*>/gi, " ").replace(/\s+/g, " ").trim();
+}
+
 export function formatDate(value: string | null | undefined) {
   if (!value) return "Unpublished";
   return new Date(value).toLocaleDateString("en-GB", {

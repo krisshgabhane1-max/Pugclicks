@@ -1,10 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
+import { CATEGORIES } from "@/lib/site";
 
 export type Article = {
   id: string;
   slug: string;
+  author_slug: string;
   title: string;
   category: string;
   categories: string[];
@@ -21,7 +24,25 @@ export type Article = {
 };
 
 const COLUMNS =
-  "id, slug, title, seo_title, category, categories, is_editors_pick, excerpt, body, author, cover_image, image_alt, status, published_at, updated_at";
+  "id, slug, author_slug, title, seo_title, category, categories, is_editors_pick, excerpt, body, author, cover_image, image_alt, status, published_at, updated_at";
+
+export type AuthorProfile = {
+  slug: string;
+  display_name: string;
+  role: string;
+  bio: string;
+  photo_url: string | null;
+  social_links: Record<string, string>;
+  entity_type: "Person" | "Organization";
+  updated_at: string;
+};
+
+const publishedArticlesInput = z.object({
+  category: z.string().max(80).optional(),
+  search: z.string().max(120).optional(),
+  limit: z.number().int().min(1).max(500).optional(),
+  authorSlug: z.string().regex(/^[a-z0-9-]{1,80}$/).optional(),
+});
 
 function publicClient() {
   const url = process.env["SUPABASE_URL"]!;
@@ -48,7 +69,7 @@ export function articleCategories(article: Pick<Article, "category" | "categorie
 }
 
 export const listPublishedArticles = createServerFn({ method: "GET" })
-  .inputValidator((input: { category?: string; search?: string; limit?: number } | undefined) => input ?? {})
+  .inputValidator((input) => publishedArticlesInput.parse(input ?? {}))
   .handler(async ({ data }) => {
     let query = publicClient()
       .from("articles")
@@ -58,17 +79,46 @@ export const listPublishedArticles = createServerFn({ method: "GET" })
 
     if (data.category) {
       const c = data.category;
+      if (!CATEGORIES.some((category) => category.slug === c)) return [] as Article[];
       query = query.or(`category.eq.${c},categories.cs.{${c}}`);
     }
     if (data.search) {
-      const term = data.search.replace(/[%,()]/g, " ").trim();
+      const term = data.search.replace(/[^\p{L}\p{N} _-]/gu, " ").trim();
       if (term) query = query.or(`title.ilike.%${term}%,excerpt.ilike.%${term}%,body.ilike.%${term}%`);
     }
+    if (data.authorSlug) query = query.eq("author_slug", data.authorSlug);
     if (data.limit) query = query.limit(data.limit);
 
     const { data: rows, error } = await query;
     if (error) throw new Error(error.message);
     return (rows ?? []) as Article[];
+  });
+
+export const getAuthorProfileBySlug = createServerFn({ method: "GET" })
+  .inputValidator((input) => z.object({ slug: z.string().regex(/^[a-z0-9-]{1,80}$/) }).parse(input))
+  .handler(async ({ data }): Promise<AuthorProfile | null> => {
+    const { data: row, error } = await publicClient()
+      .from("authors")
+      .select("slug, display_name, role, bio, photo_url, social_links, entity_type, updated_at")
+      .eq("slug", data.slug)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!row) return null;
+    const socialLinks = Object.fromEntries(
+      Object.entries(row.social_links ?? {}).filter(
+        (entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].startsWith("https://"),
+      ),
+    );
+    return {
+      slug: row.slug,
+      display_name: row.display_name,
+      role: row.role,
+      bio: row.bio,
+      photo_url: row.photo_url,
+      social_links: socialLinks,
+      entity_type: row.entity_type,
+      updated_at: row.updated_at,
+    };
   });
 
 export const getArticleBySlug = createServerFn({ method: "GET" })
@@ -82,20 +132,46 @@ export const getArticleBySlug = createServerFn({ method: "GET" })
       .eq("status", "published")
       .maybeSingle();
     if (error) throw new Error(error.message);
-    if (!row) return { article: null, related: [] as Article[] };
+    if (!row) return { article: null, author: null, related: [] as Article[] };
 
     const article = row as Article;
     const cats = articleCategories(article);
-    const { data: related } = await client
+    const [{ data: authorRow, error: authorError }, { data: related, error: relatedError }] = await Promise.all([
+      client
+        .from("authors")
+        .select("slug, display_name, role, bio, photo_url, social_links, entity_type, updated_at")
+        .eq("slug", article.author_slug)
+        .maybeSingle(),
+      client
       .from("articles")
       .select(COLUMNS)
       .eq("status", "published")
       .neq("id", article.id)
       .or(cats.map((c) => `category.eq.${c},categories.cs.{${c}}`).join(","))
       .order("published_at", { ascending: false })
-      .limit(3);
+      .limit(3),
+    ]);
+    if (authorError) throw new Error(authorError.message);
+    if (relatedError) throw new Error(relatedError.message);
 
-    return { article, related: (related ?? []) as Article[] };
+    const author = authorRow
+      ? {
+          slug: authorRow.slug,
+          display_name: authorRow.display_name,
+          role: authorRow.role,
+          bio: authorRow.bio,
+          photo_url: authorRow.photo_url,
+          social_links: Object.fromEntries(
+            Object.entries(authorRow.social_links ?? {}).filter(
+              (entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].startsWith("https://"),
+            ),
+          ),
+          entity_type: authorRow.entity_type,
+          updated_at: authorRow.updated_at,
+        }
+      : null;
+
+    return { article, author, related: (related ?? []) as Article[] };
   });
 
 /** Record a page view for the trending engine. Public, fire-and-forget. */

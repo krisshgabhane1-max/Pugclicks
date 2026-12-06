@@ -3,7 +3,17 @@ import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import type { Article } from "@/lib/articles.functions";
 import { articleCategories } from "@/lib/articles.functions";
-import { categoryName, readingTime, timeAgo } from "@/lib/site";
+import { categoryName, plainText, readingTime, timeAgo } from "@/lib/site";
+
+function usableImageSource(src: string | null | undefined): src is string {
+  if (!src || /^(?:url:|upload\b|placeholder\b)/i.test(src.trim()) || /<\/?[a-z][^>]*>/i.test(src)) return false;
+  try {
+    const url = new URL(src);
+    return url.protocol === "https:" || url.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
 
 export function ArticleMedia({
   alt,
@@ -17,7 +27,7 @@ export function ArticleMedia({
   full?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
-  if (src && !failed) {
+  if (usableImageSource(src) && !failed) {
     if (full) {
       // Article page: show the whole photo, never cropped, at its natural shape.
       return (
@@ -70,7 +80,7 @@ export function ArticleCard({ article, featured = false }: { article: Article; f
           >
             {article.title}
           </h3>
-          <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{article.excerpt}</p>
+          <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{plainText(article.excerpt)}</p>
           <p className="mt-3 text-xs text-muted-foreground">
             {readingTime(article.body)} · {timeAgo(article.published_at)}
           </p>

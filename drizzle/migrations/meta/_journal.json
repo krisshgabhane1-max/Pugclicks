@@ -64,6 +64,13 @@
       "when": 1796370456921,
       "tag": "0008_authors_contact_form_and_public_input_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796587970721,
+      "tag": "0009_strict_signed_out_data_access",
+      "breakpoints": true
     }
   ]
 }

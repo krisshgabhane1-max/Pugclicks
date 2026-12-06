@@ -58,3 +58,4 @@
 - [ ] AdSense and third-party cookie disclosures, consent banner, and privacy-policy route compatibility.
 - [ ] Friendly app error boundary and searchable 404 page.
 - [ ] Review all data access rules; validate contact submissions and add contact/newsletter honeypots.
+  - User chose strict signed-out access: no anonymous reads from other data tables; preserve only published article reads and validated contact-form inserts.
