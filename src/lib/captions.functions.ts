@@ -8,7 +8,7 @@ export type SocialCaptions = {
   instagram: string;
   x: string;
   reddit: string;
-  generated_at?: string;
+  generated_at: string;
 };
 
 const inputSchema = z.object({ articleId: z.string().min(8) });
@@ -37,14 +37,14 @@ export const generateSocialCaptions = createServerFn({ method: "POST" })
       .single();
     if (error || !article) throw new Error("Article not found.");
 
-    const captions = await runLovableStructured<Record<string, string>>({
+    const captions = await runLovableStructured<Pick<SocialCaptions, "instagram" | "x" | "reddit">>({
       system: `You write social media captions for ${SITE_NAME}, a calm, practical tech and pop-culture publication. Voice: plain, useful, no hype, no invented facts. Return only what the schema asks for.`,
       prompt: `Write three ready-to-post captions for this article:\nTitle: ${article.title}\nSummary: ${article.excerpt}\nArticle: ${article.body.slice(0, 18000)}\nSection: ${article.category}\nLink: https://pugclicks.lovable.app/article/${article.slug}\n\nRules:\n- instagram: 1-2 short friendly lines plus 3-5 relevant hashtags.\n- x: one punchy line, max 240 characters, at most 1-2 hashtags.\n- reddit: conversational 2-3 sentences, no hashtags, written like a genuine post intro.\n- Keep every claim true to the title and summary. Do not invent numbers or quotes.`,
       schema: z.object({
         instagram: z.string(),
         x: z.string(),
         reddit: z.string(),
-      }),
+      }).strict(),
     });
 
     const payload: SocialCaptions = {
@@ -76,6 +76,6 @@ export const getSocialCaptions = createServerFn({ method: "POST" })
       .eq("id", data.articleId)
       .single();
     if (error) throw new Error(error.message);
-    const parsed = z.object({ instagram: z.string(), x: z.string(), reddit: z.string(), generated_at: z.string().optional() }).safeParse(article?.social_captions);
+    const parsed = z.object({ instagram: z.string(), x: z.string(), reddit: z.string(), generated_at: z.string() }).strict().safeParse(article?.social_captions);
     return parsed.success ? parsed.data : null;
   });

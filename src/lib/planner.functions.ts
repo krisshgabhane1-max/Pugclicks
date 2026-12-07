@@ -55,7 +55,9 @@ async function fetchSearchQueries(): Promise<{
           : "Several Search Console properties match this site — connect the one you want data from.",
     };
   }
-  const siteUrl = verified[0].siteUrl;
+  const selectedSite = verified[0];
+  if (!selectedSite) return { queries: null, note: "No verified Search Console property covers this site." };
+  const siteUrl = selectedSite.siteUrl;
   const end = new Date();
   const start = new Date(end.getTime() - 28 * 24 * 60 * 60 * 1000);
   const queryRes = await fetch(`${GSC_GATEWAY}/webmasters/v3/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`, {
@@ -74,11 +76,10 @@ async function fetchSearchQueries(): Promise<{
   const body = (await queryRes.json()) as {
     rows?: { keys: string[]; clicks: number; impressions: number }[];
   };
-  const queries = (body.rows ?? []).map((r) => ({
-    query: r.keys[0],
-    clicks: r.clicks,
-    impressions: r.impressions,
-  }));
+  const queries = (body.rows ?? []).flatMap((row) => {
+    const query = row.keys[0];
+    return query ? [{ query, clicks: row.clicks, impressions: row.impressions }] : [];
+  });
   return { queries: queries.length ? queries : null, note: queries.length ? "" : "No search queries recorded in the last 28 days yet." };
 }
 
@@ -161,11 +162,11 @@ export const buildContentPlan = createServerFn({ method: "POST" })
               category: z.string(),
               angle: z.string(),
               why: z.string(),
-            }),
+            }).strict(),
           )
           .length(6),
         note: z.string(),
-      }),
+      }).strict(),
     });
 
     return {

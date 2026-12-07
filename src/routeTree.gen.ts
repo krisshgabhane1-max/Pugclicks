@@ -35,7 +35,9 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAuthorsRouteImport } from './routes/admin.authors'
 import { Route as AdminCommentsRouteImport } from './routes/admin.comments'
+import { Route as AdminContactRouteImport } from './routes/admin.contact'
 import { Route as AdminDesignRouteImport } from './routes/admin.design'
 import { Route as AdminPlannerRouteImport } from './routes/admin.planner'
 import { Route as AdminSecurityRouteImport } from './routes/admin.security'
@@ -45,6 +47,7 @@ import { Route as AdminSubscribersRouteImport } from './routes/admin.subscribers
 import { Route as AdminTrafficRouteImport } from './routes/admin.traffic'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as ArticleSlugRouteImport } from './routes/article.$slug'
+import { Route as AuthorSlugRouteImport } from './routes/author.$slug'
 import { Route as CategorySlugRouteImport } from './routes/category.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -177,9 +180,19 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAuthorsRoute = AdminAuthorsRouteImport.update({
+  id: '/authors',
+  path: '/authors',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminCommentsRoute = AdminCommentsRouteImport.update({
   id: '/comments',
   path: '/comments',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContactRoute = AdminContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminDesignRoute = AdminDesignRouteImport.update({
@@ -227,6 +240,11 @@ const ArticleSlugRoute = ArticleSlugRouteImport.update({
   path: '/article/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthorSlugRoute = AuthorSlugRouteImport.update({
+  id: '/author/$slug',
+  path: '/author/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CategorySlugRoute = CategorySlugRouteImport.update({
   id: '/category/$slug',
   path: '/category/$slug',
@@ -259,7 +277,9 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
   '/tools': typeof ToolsRoute
+  '/admin/authors': typeof AdminAuthorsRoute
   '/admin/comments': typeof AdminCommentsRoute
+  '/admin/contact': typeof AdminContactRoute
   '/admin/design': typeof AdminDesignRoute
   '/admin/planner': typeof AdminPlannerRoute
   '/admin/security': typeof AdminSecurityRoute
@@ -269,6 +289,7 @@ export interface FileRoutesByFullPath {
   '/admin/traffic': typeof AdminTrafficRoute
   '/admin/users': typeof AdminUsersRoute
   '/article/$slug': typeof ArticleSlugRoute
+  '/author/$slug': typeof AuthorSlugRoute
   '/category/$slug': typeof CategorySlugRoute
   '/admin/': typeof AdminIndexRoute
 }
@@ -297,7 +318,9 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
   '/tools': typeof ToolsRoute
+  '/admin/authors': typeof AdminAuthorsRoute
   '/admin/comments': typeof AdminCommentsRoute
+  '/admin/contact': typeof AdminContactRoute
   '/admin/design': typeof AdminDesignRoute
   '/admin/planner': typeof AdminPlannerRoute
   '/admin/security': typeof AdminSecurityRoute
@@ -307,6 +330,7 @@ export interface FileRoutesByTo {
   '/admin/traffic': typeof AdminTrafficRoute
   '/admin/users': typeof AdminUsersRoute
   '/article/$slug': typeof ArticleSlugRoute
+  '/author/$slug': typeof AuthorSlugRoute
   '/category/$slug': typeof CategorySlugRoute
   '/admin': typeof AdminIndexRoute
 }
@@ -337,7 +361,9 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/thank-you': typeof ThankYouRoute
   '/tools': typeof ToolsRoute
+  '/admin/authors': typeof AdminAuthorsRoute
   '/admin/comments': typeof AdminCommentsRoute
+  '/admin/contact': typeof AdminContactRoute
   '/admin/design': typeof AdminDesignRoute
   '/admin/planner': typeof AdminPlannerRoute
   '/admin/security': typeof AdminSecurityRoute
@@ -347,6 +373,7 @@ export interface FileRoutesById {
   '/admin/traffic': typeof AdminTrafficRoute
   '/admin/users': typeof AdminUsersRoute
   '/article/$slug': typeof ArticleSlugRoute
+  '/author/$slug': typeof AuthorSlugRoute
   '/category/$slug': typeof CategorySlugRoute
   '/admin/': typeof AdminIndexRoute
 }
@@ -378,7 +405,9 @@ export interface FileRouteTypes {
     | '/terms'
     | '/thank-you'
     | '/tools'
+    | '/admin/authors'
     | '/admin/comments'
+    | '/admin/contact'
     | '/admin/design'
     | '/admin/planner'
     | '/admin/security'
@@ -388,6 +417,7 @@ export interface FileRouteTypes {
     | '/admin/traffic'
     | '/admin/users'
     | '/article/$slug'
+    | '/author/$slug'
     | '/category/$slug'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
@@ -416,7 +446,9 @@ export interface FileRouteTypes {
     | '/terms'
     | '/thank-you'
     | '/tools'
+    | '/admin/authors'
     | '/admin/comments'
+    | '/admin/contact'
     | '/admin/design'
     | '/admin/planner'
     | '/admin/security'
@@ -426,6 +458,7 @@ export interface FileRouteTypes {
     | '/admin/traffic'
     | '/admin/users'
     | '/article/$slug'
+    | '/author/$slug'
     | '/category/$slug'
     | '/admin'
   id:
@@ -455,7 +488,9 @@ export interface FileRouteTypes {
     | '/terms'
     | '/thank-you'
     | '/tools'
+    | '/admin/authors'
     | '/admin/comments'
+    | '/admin/contact'
     | '/admin/design'
     | '/admin/planner'
     | '/admin/security'
@@ -465,6 +500,7 @@ export interface FileRouteTypes {
     | '/admin/traffic'
     | '/admin/users'
     | '/article/$slug'
+    | '/author/$slug'
     | '/category/$slug'
     | '/admin/'
   fileRoutesById: FileRoutesById
@@ -496,6 +532,7 @@ export interface RootRouteChildren {
   ThankYouRoute: typeof ThankYouRoute
   ToolsRoute: typeof ToolsRoute
   ArticleSlugRoute: typeof ArticleSlugRoute
+  AuthorSlugRoute: typeof AuthorSlugRoute
   CategorySlugRoute: typeof CategorySlugRoute
 }
 
@@ -683,11 +720,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/authors': {
+      id: '/admin/authors'
+      path: '/authors'
+      fullPath: '/admin/authors'
+      preLoaderRoute: typeof AdminAuthorsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/comments': {
       id: '/admin/comments'
       path: '/comments'
       fullPath: '/admin/comments'
       preLoaderRoute: typeof AdminCommentsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/contact': {
+      id: '/admin/contact'
+      path: '/contact'
+      fullPath: '/admin/contact'
+      preLoaderRoute: typeof AdminContactRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/design': {
@@ -753,6 +804,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArticleSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/author/$slug': {
+      id: '/author/$slug'
+      path: '/author/$slug'
+      fullPath: '/author/$slug'
+      preLoaderRoute: typeof AuthorSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/category/$slug': {
       id: '/category/$slug'
       path: '/category/$slug'
@@ -764,7 +822,9 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminAuthorsRoute: typeof AdminAuthorsRoute
   AdminCommentsRoute: typeof AdminCommentsRoute
+  AdminContactRoute: typeof AdminContactRoute
   AdminDesignRoute: typeof AdminDesignRoute
   AdminPlannerRoute: typeof AdminPlannerRoute
   AdminSecurityRoute: typeof AdminSecurityRoute
@@ -777,7 +837,9 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminAuthorsRoute: AdminAuthorsRoute,
   AdminCommentsRoute: AdminCommentsRoute,
+  AdminContactRoute: AdminContactRoute,
   AdminDesignRoute: AdminDesignRoute,
   AdminPlannerRoute: AdminPlannerRoute,
   AdminSecurityRoute: AdminSecurityRoute,
@@ -818,6 +880,7 @@ const rootRouteChildren: RootRouteChildren = {
   ThankYouRoute: ThankYouRoute,
   ToolsRoute: ToolsRoute,
   ArticleSlugRoute: ArticleSlugRoute,
+  AuthorSlugRoute: AuthorSlugRoute,
   CategorySlugRoute: CategorySlugRoute,
 }
 export const routeTree = rootRouteImport
