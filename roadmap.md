@@ -59,3 +59,7 @@
 - [ ] Friendly app error boundary and searchable 404 page.
 - [ ] Review all data access rules; validate contact submissions and add contact/newsletter honeypots.
   - User chose strict signed-out access: no anonymous reads from other data tables; preserve only published article reads and validated contact-form inserts.
+
+## New request (Dec 10, 2026)
+- [ ] Add a protected MCP server for admin-authorized article creation and editing; do not expose a reusable plaintext API key.
+- [ ] Diagnose why the owner reports the public site is not visible; verify live routes and fix only a confirmed cause.
